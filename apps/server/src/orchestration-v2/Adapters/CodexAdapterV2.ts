@@ -840,6 +840,7 @@ const decodeTurnSandboxPolicy = Schema.decodeUnknownEffect(
 const decodeTurnReasoningEffort = Schema.decodeUnknownEffect(
   Schema.Union([CodexSchema.V2TurnStartParams__ReasoningEffort, Schema.Null]),
 );
+const isTurnReasoningEffort = Schema.is(CodexSchema.V2TurnStartParams__ReasoningEffort);
 
 type CodexTurnStartParams = typeof CodexClient.V2TurnStartParams.Type;
 const decodeCodexTurnStartParams = Schema.decodeUnknownEffect(CodexClient.V2TurnStartParams);
@@ -1732,9 +1733,7 @@ function codexThreadRuntimeParams(input: {
     ...(input.modelSelection === undefined ? {} : { model: input.modelSelection.model }),
     config: {
       ...CODEX_THREAD_CONFIG,
-      ...(Schema.is(CodexSchema.V2TurnStartParams__ReasoningEffort)(effort)
-        ? { model_reasoning_effort: effort }
-        : {}),
+      ...(isTurnReasoningEffort(effort) ? { model_reasoning_effort: effort } : {}),
       // One app-server serves many threads, so the id goes in per-thread shell config, not its env.
       ...(input.threadId === null
         ? {}
