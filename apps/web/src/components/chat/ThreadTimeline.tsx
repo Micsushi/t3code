@@ -1,7 +1,8 @@
 import type { ScopedThreadRef } from "@t3tools/contracts";
-import { type ComponentProps, useLayoutEffect } from "react";
+import { type ComponentProps, useEffect, useLayoutEffect } from "react";
 import { useIncrementalTimelineEntries } from "../../hooks/useIncrementalTimelineEntries";
 import type { TimelineEntriesInput, TimelineEntry } from "../../session-logic";
+import { stopThreadReadAloud } from "../../speech/readAloudPlayback";
 import { useTimelineVisibleTurnItems } from "../../state/entities";
 import {
   peekRememberedThreadTimeline,
@@ -10,6 +11,7 @@ import {
   timelineHasEphemeralPreviewUrls,
 } from "../ChatView.logic";
 import { MessagesTimeline } from "./MessagesTimeline";
+import { useAutoReadAloud } from "./useAutoReadAloud";
 
 /**
  * The timeline with the streamed text. ChatView reads the thread through its quiet
@@ -47,6 +49,18 @@ export function ThreadTimeline({
     nextEntries: entries,
     rememberedForActive: peekRememberedThreadTimeline<typeof entries>(activeThreadKey),
   });
+  useAutoReadAloud(
+    activeThreadKey,
+    threadDetailRef,
+    timelineProps.latestRun,
+    entries,
+    !syncing && !detailLoading && draftEntries === null,
+  );
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- ends playback when its response controls leave the active timeline
+  useEffect(() => {
+    if (activeThreadKey === null) return;
+    return () => stopThreadReadAloud(activeThreadKey);
+  }, [activeThreadKey]);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- stores the committed ready timeline in the module-level cache used during thread switches
   useLayoutEffect(() => {
     if (detailLoading || entries.length === 0 || timelineHasEphemeralPreviewUrls(entries)) {

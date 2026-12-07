@@ -12805,5 +12805,21 @@
     ")"
   ],
   "33d18dda74f6d7b3": "Avbryt automatisk merge för stacken",
-  "012c67c7f1a99e33": "Merga stacken automatiskt"
+  "012c67c7f1a99e33": "Merga stacken automatiskt",
+  "9be3761396f3dfad": "Det här svaret har ingen text att läsa upp.",
+  "1cb6b48faac088fe": "Det gick inte att läsa upp det här svaret.",
+  "e3c3d4bcfa9727b9": "Fortsätt läsa",
+  "e5ad64bb69db1045": "Pausa uppläsning",
+  "0eceb5780908eb6c": "Läs upp",
+  "3d215384e61ab565": "Förbereder uppläsning…",
+  "154bec57dbece73c": "Stoppa uppläsning",
+  "15126dd4380d9809": "{speed}×",
+  "d50a1f08643bdde8": "Uppläsningsröst",
+  "7291f5cd6a1c3070": "Standard ({value})",
+  "8a0a725cd4a505ce": "Uppläsningshastighet",
+  "b28b6b8c7f40e0c4": "Läser upp nya svar i den öppna tråden.",
+  "928678215db6c6f0": "Läs upp nya svar automatiskt",
+  "cbdc4eb5e7a3f13d": "text till tal uppläsning Kokoro",
+  "b82c7854527d0fb6": "uppläsning talhastighet",
+  "68982c129f764b3e": "läs upp nya svar automatiskt"
 }

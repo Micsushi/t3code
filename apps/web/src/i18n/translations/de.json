@@ -12798,5 +12798,21 @@
     ")"
   ],
   "33d18dda74f6d7b3": "Auto-Merge für Stack abbrechen",
-  "012c67c7f1a99e33": "Auto-Merge für Stack"
+  "012c67c7f1a99e33": "Auto-Merge für Stack",
+  "9be3761396f3dfad": "Diese Antwort enthält keinen Text zum Vorlesen.",
+  "1cb6b48faac088fe": "Diese Antwort konnte nicht vorgelesen werden.",
+  "e3c3d4bcfa9727b9": "Vorlesen fortsetzen",
+  "e5ad64bb69db1045": "Vorlesen pausieren",
+  "0eceb5780908eb6c": "Vorlesen",
+  "3d215384e61ab565": "Sprachausgabe wird vorbereitet…",
+  "154bec57dbece73c": "Vorlesen stoppen",
+  "15126dd4380d9809": "{speed}×",
+  "d50a1f08643bdde8": "Vorlesestimme",
+  "7291f5cd6a1c3070": "Standard ({value})",
+  "8a0a725cd4a505ce": "Vorlesegeschwindigkeit",
+  "b28b6b8c7f40e0c4": "Neue Antworten im geöffneten Thread vorlesen.",
+  "928678215db6c6f0": "Neue Antworten automatisch vorlesen",
+  "cbdc4eb5e7a3f13d": "Text zu Sprache Vorlesen Kokoro",
+  "b82c7854527d0fb6": "Vorlesen Sprechtempo",
+  "68982c129f764b3e": "neue Antworten automatisch vorlesen"
 }

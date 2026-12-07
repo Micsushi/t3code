@@ -257,6 +257,34 @@
   ],
   "packageOverrides": [
     {
+      "repositoryUrl": "https://github.com/microsoft/onnxruntime",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) Microsoft Corporation"],
+        "preamble": [
+          "Third-party notices: https://github.com/microsoft/onnxruntime/blob/v1.22.0/ThirdPartyNotices.txt"
+        ]
+      }
+    },
+    {
+      "name": "guid-typescript",
+      "version": "1.0.9",
+      "generatedNotice": {
+        "licenseId": "ISC",
+        "copyrights": ["Copyright (c) Nicolas Silva dos Santos"]
+      }
+    },
+    {
+      "repositoryUrl": "https://github.com/lovell/sharp-libvips",
+      "version": "1.3.4",
+      "generatedNotice": {
+        "licenseId": "LGPL-3.0-or-later",
+        "preamble": [
+          "Prebuilt libvips and its dependencies. Upstream source and third-party notices: https://github.com/lovell/sharp-libvips/blob/v1.3.4/THIRD-PARTY-NOTICES.md"
+        ]
+      }
+    },
+    {
       "name": "entities",
       "version": "8.1.0",
       "license": "BSD-2-Clause",

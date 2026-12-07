@@ -12798,5 +12798,21 @@
     ")"
   ],
   "33d18dda74f6d7b3": "Annuler la fusion automatique de la pile",
-  "012c67c7f1a99e33": "Fusion automatique de la pile"
+  "012c67c7f1a99e33": "Fusion automatique de la pile",
+  "9be3761396f3dfad": "Cette réponse ne contient aucun texte à lire à voix haute.",
+  "1cb6b48faac088fe": "Impossible de lire cette réponse à voix haute.",
+  "e3c3d4bcfa9727b9": "Reprendre la lecture",
+  "e5ad64bb69db1045": "Mettre la lecture en pause",
+  "0eceb5780908eb6c": "Lire à voix haute",
+  "3d215384e61ab565": "Préparation de la voix…",
+  "154bec57dbece73c": "Arrêter la lecture",
+  "15126dd4380d9809": "{speed}×",
+  "d50a1f08643bdde8": "Voix de lecture",
+  "7291f5cd6a1c3070": "Par défaut ({value})",
+  "8a0a725cd4a505ce": "Vitesse de lecture",
+  "b28b6b8c7f40e0c4": "Lit les nouvelles réponses dans la conversation ouverte.",
+  "928678215db6c6f0": "Lire automatiquement les nouvelles réponses",
+  "cbdc4eb5e7a3f13d": "synthèse vocale lecture à voix haute Kokoro",
+  "b82c7854527d0fb6": "lecture à voix haute débit de parole",
+  "68982c129f764b3e": "lire automatiquement les nouvelles réponses"
 }

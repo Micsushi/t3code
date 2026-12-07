@@ -12807,5 +12807,21 @@
     ")"
   ],
   "33d18dda74f6d7b3": "Cancel stack auto-merge",
-  "012c67c7f1a99e33": "Auto-merge stack"
+  "012c67c7f1a99e33": "Auto-merge stack",
+  "9be3761396f3dfad": "This response has no text to read aloud.",
+  "1cb6b48faac088fe": "Could not read this response aloud.",
+  "e3c3d4bcfa9727b9": "Resume reading",
+  "e5ad64bb69db1045": "Pause reading",
+  "0eceb5780908eb6c": "Read aloud",
+  "3d215384e61ab565": "Preparing speech…",
+  "154bec57dbece73c": "Stop reading",
+  "15126dd4380d9809": "{speed}×",
+  "d50a1f08643bdde8": "Playback voice",
+  "7291f5cd6a1c3070": "Default ({value})",
+  "8a0a725cd4a505ce": "Playback speed",
+  "b28b6b8c7f40e0c4": "Read new responses in the open thread.",
+  "928678215db6c6f0": "Auto-read new responses",
+  "cbdc4eb5e7a3f13d": "text to speech read aloud Kokoro",
+  "b82c7854527d0fb6": "read aloud speech rate",
+  "68982c129f764b3e": "read aloud new replies automatically"
 }

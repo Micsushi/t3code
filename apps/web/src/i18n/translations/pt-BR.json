@@ -12798,5 +12798,21 @@
     ")"
   ],
   "33d18dda74f6d7b3": "Cancelar merge automático da pilha",
-  "012c67c7f1a99e33": "Merge automático da pilha"
+  "012c67c7f1a99e33": "Merge automático da pilha",
+  "9be3761396f3dfad": "Esta resposta não tem texto para leitura em voz alta.",
+  "1cb6b48faac088fe": "Não foi possível ler esta resposta em voz alta.",
+  "e3c3d4bcfa9727b9": "Retomar leitura",
+  "e5ad64bb69db1045": "Pausar leitura",
+  "0eceb5780908eb6c": "Ler em voz alta",
+  "3d215384e61ab565": "Preparando o áudio…",
+  "154bec57dbece73c": "Parar leitura",
+  "15126dd4380d9809": "{speed}×",
+  "d50a1f08643bdde8": "Voz da leitura",
+  "7291f5cd6a1c3070": "Padrão ({value})",
+  "8a0a725cd4a505ce": "Velocidade da leitura",
+  "b28b6b8c7f40e0c4": "Lê novas respostas na conversa aberta.",
+  "928678215db6c6f0": "Ler novas respostas automaticamente",
+  "cbdc4eb5e7a3f13d": "texto para fala ler em voz alta Kokoro",
+  "b82c7854527d0fb6": "leitura em voz alta velocidade da fala",
+  "68982c129f764b3e": "ler novas respostas automaticamente"
 }

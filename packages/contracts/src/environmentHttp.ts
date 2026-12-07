@@ -851,6 +851,42 @@ export class EnvironmentVoiceBodyLimit extends HttpApiMiddleware.Service<Environ
   { error: EnvironmentRequestInvalidError },
 ) {}
 
+const ReadAloudSpeed = Schema.Finite.check(Schema.isBetween({ minimum: 0.5, maximum: 3 }));
+
+export const EnvironmentReadAloudPreferences = Schema.NullOr(
+  Schema.Struct({
+    engine: Schema.Literals(["kokoro", "native-os"]),
+    voice: Schema.NullOr(Schema.String),
+    speed: ReadAloudSpeed,
+  }),
+);
+export type EnvironmentReadAloudPreferences = typeof EnvironmentReadAloudPreferences.Type;
+
+export const EnvironmentReadAloudSystemSpeechRequest = Schema.Struct({
+  text: Schema.String.check(Schema.isMaxLength(300)),
+  voice: Schema.NullOr(Schema.String.check(Schema.isMaxLength(256))),
+  speed: ReadAloudSpeed,
+});
+export type EnvironmentReadAloudSystemSpeechRequest =
+  typeof EnvironmentReadAloudSystemSpeechRequest.Type;
+
+class EnvironmentReadAloudHttpApi extends HttpApiGroup.make("readAloud")
+  .add(
+    HttpApiEndpoint.get("preferences", "/api/read-aloud/preferences", {
+      headers: OptionalBearerHeaders,
+      success: EnvironmentReadAloudPreferences,
+      error: EnvironmentScopedOperationErrors,
+    }).middleware(EnvironmentAuthenticatedAuth),
+  )
+  .add(
+    HttpApiEndpoint.post("systemSpeech", "/api/read-aloud/system-speech", {
+      headers: OptionalBearerHeaders,
+      payload: EnvironmentReadAloudSystemSpeechRequest,
+      success: Schema.NullOr(Schema.Struct({ audioBase64: Schema.String })),
+      error: [...EnvironmentScopedOperationErrors, EnvironmentRequestInvalidError],
+    }).middleware(EnvironmentAuthenticatedAuth),
+  ) {}
+
 export class EnvironmentVoiceHttpApi extends HttpApiGroup.make("voice")
   .add(
     HttpApiEndpoint.get("cloudKeys", "/api/voice/cloud/keys", {
@@ -1108,6 +1144,7 @@ export class EnvironmentHttpApi extends HttpApi.make("environment")
   .add(EnvironmentPullRequestsHttpApi)
   .add(EnvironmentProjectsHttpApi)
   .add(EnvironmentVoiceHttpApi)
+  .add(EnvironmentReadAloudHttpApi)
   .add(EnvironmentConnectHttpApi)
   .add(EnvironmentWebhooksHttpApi)
   .add(EnvironmentPeerLinkHttpApi) {}

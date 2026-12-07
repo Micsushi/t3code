@@ -597,6 +597,24 @@ export const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("beta fast worktree checkout clone apfs copy-on-write cache macos speed")],
   },
   {
+    id: "read-aloud-voice",
+    title: msg("Playback voice"),
+    to: "/settings/voice",
+    searchTerms: [msg("text to speech read aloud Kokoro")],
+  },
+  {
+    id: "read-aloud-speed",
+    title: msg("Playback speed"),
+    to: "/settings/voice",
+    searchTerms: [msg("read aloud speech rate")],
+  },
+  {
+    id: "read-aloud-auto",
+    title: msg("Auto-read new responses"),
+    to: "/settings/voice",
+    searchTerms: [msg("read aloud new replies automatically")],
+  },
+  {
     id: "voice-transcription-destination",
     title: msg("Transcribe with"),
     to: "/settings/voice",
