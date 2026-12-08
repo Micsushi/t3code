@@ -1,10 +1,21 @@
 import type { ScopedThreadRef } from "@t3tools/contracts";
+import { scopedThreadKey } from "@t3tools/client-runtime/environment";
+import * as Schema from "effect/Schema";
 import { useEffect, useRef } from "react";
 
+import { useLocalStorage } from "../../hooks/useLocalStorage";
 import type { TimelineEntry } from "../../session-logic";
-import { startReadAloud, useReadAloudBusy } from "../../speech/readAloudPlayback";
-import { useReadAloudOverrides } from "../../speech/readAloudPreferences";
+import {
+  startReadAloud,
+  stopThreadReadAloud,
+  useReadAloudBusy,
+} from "../../speech/readAloudPlayback";
 import type { TimelineLatestRun } from "./MessagesTimeline.logic";
+
+export function useThreadReadAloudPreference(thread: ScopedThreadRef | null) {
+  const key = thread ? scopedThreadKey(thread) : null;
+  return useLocalStorage(`t3code:thread-read-aloud:${JSON.stringify(key)}`, false, Schema.Boolean);
+}
 
 export function useAutoReadAloud(
   threadKey: string | null,
@@ -13,7 +24,7 @@ export function useAutoReadAloud(
   entries: ReadonlyArray<TimelineEntry>,
   ready: boolean,
 ) {
-  const enabled = useReadAloudOverrides().autoRead === true;
+  const [enabled] = useThreadReadAloudPreference(thread);
   const busy = useReadAloudBusy(enabled);
   const previous = useRef<{ threadKey: string; completedAt: string | null } | null>(null);
   const completedAt = latestRun?.completedAt ?? null;
@@ -34,7 +45,8 @@ export function useAutoReadAloud(
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- speaks newly completed responses without replaying the history loaded on entry
   useEffect(() => {
-    if (!enabled || !ready || threadKey === null) {
+    if (!enabled || !ready || threadKey === null || thread === null) {
+      if (!enabled && threadKey !== null) stopThreadReadAloud(threadKey, true);
       previous.current = null;
       return;
     }

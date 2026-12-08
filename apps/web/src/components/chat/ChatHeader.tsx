@@ -6,13 +6,15 @@ import {
 } from "@t3tools/contracts";
 import { contextMenuSourceOf } from "~/contextMenuSource";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
+import { Switch } from "../ui/switch";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import { T, useGT, Var } from "gt-react";
-import { ChevronDownIcon } from "lucide-react";
+import { ChevronDownIcon, Volume2Icon } from "lucide-react";
 import {
   memo,
   useEffect,
@@ -24,9 +26,9 @@ import {
 import { isTrailingDoubleClick } from "../Sidebar.logic";
 import { Badge } from "../ui/badge";
 import { MiddleTruncate } from "../ui/middle-truncate";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { toastManager } from "../ui/toast";
 import { useThreadActionMenu } from "~/hooks/useThreadActionMenu";
+import { useThreadReadAloudPreference } from "./useAutoReadAloud";
 import { readLocalApi } from "~/localApi";
 import { threadEnvironment } from "../../state/threads";
 import { canShareWithGuestAtom } from "./guestShareAvailability";
@@ -413,7 +415,31 @@ export const ChatHeader = memo(function ChatHeader({
           ) : null}
         </WorkspaceBreadcrumbItem>
       </WorkspaceBreadcrumb>
-      {isServerThread ? <GuestShareIndicator threadRef={activeThreadRef} /> : null}
+      {isServerThread ? (
+        <>
+          <ThreadReadAloudSwitch threadRef={activeThreadRef} />
+          <GuestShareIndicator threadRef={activeThreadRef} />
+        </>
+      ) : null}
     </div>
   );
 });
+
+function ThreadReadAloudSwitch({ threadRef }: { threadRef: ScopedThreadRef }) {
+  const gt = useGT();
+  const [enabled, setEnabled] = useThreadReadAloudPreference(threadRef);
+  const label = gt("Read replies aloud");
+  return (
+    <div className="mr-2 flex shrink-0 items-center gap-1.5 text-muted-foreground sm:mr-0">
+      <Volume2Icon aria-hidden className="size-3.5" />
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <Switch size="sm" aria-label={label} checked={enabled} onCheckedChange={setEnabled} />
+          }
+        />
+        <TooltipPopup side="bottom">{label}</TooltipPopup>
+      </Tooltip>
+    </div>
+  );
+}

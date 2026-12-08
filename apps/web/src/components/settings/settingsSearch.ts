@@ -597,6 +597,12 @@ export const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("beta fast worktree checkout clone apfs copy-on-write cache macos speed")],
   },
   {
+    id: "read-aloud-engine",
+    title: msg("Playback engine"),
+    to: "/settings/voice",
+    searchTerms: [msg("text to speech read aloud Kokoro system voice")],
+  },
+  {
     id: "read-aloud-voice",
     title: msg("Playback voice"),
     to: "/settings/voice",
@@ -609,10 +615,10 @@ export const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("read aloud speech rate")],
   },
   {
-    id: "read-aloud-auto",
-    title: msg("Auto-read new responses"),
+    id: "read-aloud-preview",
+    title: msg("Voice preview"),
     to: "/settings/voice",
-    searchTerms: [msg("read aloud new replies automatically")],
+    searchTerms: [msg("test example text to speech read aloud voice")],
   },
   {
     id: "voice-transcription-destination",

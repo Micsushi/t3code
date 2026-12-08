@@ -24,12 +24,12 @@ vi.mock(import("~/hooks/useThreadActionMenu"), () => ({
 import { render, stubGlobal } from "../../../test/render";
 import { ChatHeader } from "./ChatHeader";
 
-function header(title: string) {
+function header(title: string, threadId = "thread", environmentId = "environment") {
   return (
     <>
       <ChatHeader
-        activeThreadEnvironmentId={EnvironmentId.make("environment")}
-        activeThreadId={ThreadId.make("thread")}
+        activeThreadEnvironmentId={EnvironmentId.make(environmentId)}
+        activeThreadId={ThreadId.make(threadId)}
         activeThreadTitle={title}
         isServerThread
         activeProject={null}
@@ -42,6 +42,40 @@ function header(title: string) {
     </>
   );
 }
+
+it("opts in only the selected thread, even across remounts and environments", async () => {
+  const legacyKey = "t3code:read-aloud-preferences";
+  const legacyValue = localStorage.getItem(legacyKey);
+  const threadId = "read-aloud-preference-test";
+  const threadStorageKey = `t3code:thread-read-aloud:${JSON.stringify(`environment:${threadId}`)}`;
+  localStorage.removeItem(threadStorageKey);
+  localStorage.setItem(legacyKey, JSON.stringify({ autoRead: true }));
+  using _restoreStorage = {
+    [Symbol.dispose]: () => {
+      if (legacyValue === null) localStorage.removeItem(legacyKey);
+      else localStorage.setItem(legacyKey, legacyValue);
+      localStorage.removeItem(threadStorageKey);
+    },
+  };
+  {
+    await using screen = await render(header("Director", threadId));
+    const toggle = screen.getByRole("switch", { name: "Read replies aloud" });
+    await expect.element(toggle).not.toBeChecked();
+    toggle.element().focus();
+    await userEvent.keyboard(" ");
+    await expect.element(toggle).toBeChecked();
+    await screen.rerender(header("Worker", "worker"));
+    await expect.element(toggle).not.toBeChecked();
+    await screen.rerender(header("Remote Director", threadId, "remote"));
+    await expect.element(toggle).not.toBeChecked();
+  }
+  await using screen = await render(header("Director", threadId));
+  const toggle = screen.getByRole("switch", { name: "Read replies aloud" });
+  await expect.element(toggle).toBeChecked();
+  toggle.element().focus();
+  await userEvent.keyboard(" ");
+  await expect.element(toggle).not.toBeChecked();
+});
 
 it.each(["blur", "Enter"] as const)(
   "preserves a concurrent title update when an untouched rename ends with %s",

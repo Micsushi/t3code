@@ -16,30 +16,68 @@ export const READ_ALOUD_VOICES = [
   ["bm_george", "George"],
 ] as const;
 
+export const READ_ALOUD_SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3];
+
+const engineSchema = Schema.Literals(["kokoro", "native-os"]);
+const voiceSchema = Schema.NullOr(Schema.String);
 const overridesSchema = Schema.Struct({
-  voice: Schema.optionalKey(Schema.NullOr(Schema.String)),
+  engine: Schema.optionalKey(engineSchema),
+  voice: Schema.optionalKey(voiceSchema),
+  voices: Schema.optionalKey(
+    Schema.Struct({
+      kokoro: Schema.optionalKey(voiceSchema),
+      "native-os": Schema.optionalKey(voiceSchema),
+    }),
+  ),
   speed: Schema.optionalKey(Schema.Number.check(Schema.isBetween({ minimum: 0.5, maximum: 3 }))),
-  autoRead: Schema.optionalKey(Schema.Boolean),
 });
 const storageKey = "t3code:read-aloud-preferences";
 type Overrides = typeof overridesSchema.Type;
+export type ReadAloudEngine = typeof engineSchema.Type;
 
 export interface ReadAloudVoicePreferences {
-  engine: "kokoro" | "native-os";
+  engine: ReadAloudEngine;
   voice: string | null;
   speed: number;
+}
+
+export function readAloudVoiceOverride(
+  overrides: Overrides,
+  engine: ReadAloudEngine,
+  defaultEngine: ReadAloudEngine,
+) {
+  const voice = overrides.voices?.[engine];
+  return voice === undefined && engine === defaultEngine ? overrides.voice : voice;
 }
 
 export function resolveReadAloudPreferences(
   imported: ReadAloudVoicePreferences | null,
   overrides: Overrides,
 ) {
+  const defaultEngine = imported?.engine ?? "kokoro";
+  const engine = overrides.engine ?? defaultEngine;
+  const voice = readAloudVoiceOverride(overrides, engine, defaultEngine);
   return {
-    engine: imported?.engine ?? "kokoro",
-    voice: overrides.voice === undefined ? (imported?.voice ?? null) : overrides.voice,
+    engine,
+    voice:
+      voice === undefined ? (engine === defaultEngine ? (imported?.voice ?? null) : null) : voice,
     speed: overrides.speed ?? imported?.speed ?? 1,
-    autoRead: overrides.autoRead ?? false,
   };
+}
+
+export function saveReadAloudVoice(
+  engine: ReadAloudEngine,
+  defaultEngine: ReadAloudEngine,
+  voice: string | null | undefined,
+) {
+  saveReadAloudOverrides(({ voice: legacyVoice, voices, ...settings }) => {
+    const { [engine]: _previous, ...otherVoices } = voices ?? {};
+    return {
+      ...settings,
+      ...(legacyVoice !== undefined && engine !== defaultEngine ? { voice: legacyVoice } : {}),
+      voices: voice === undefined ? otherVoices : { ...otherVoices, [engine]: voice },
+    };
+  });
 }
 
 export function readReadAloudOverrides() {
