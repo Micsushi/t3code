@@ -662,16 +662,20 @@ describe("v2 thread shell lists", () => {
       const renamed = harness.registry.get(quietAtom);
       expect(renamed?.title).toBe("Renamed");
 
+      const reading = { ...running, title: "Renamed", readRepliesAloud: true };
+      setThread({ ...reading, updatedAt: at(3), itemCount: 6 }, 4);
+      expect(harness.registry.get(quietAtom)?.readRepliesAloud).toBe(true);
+
       const stopped: OrchestrationV2ThreadShell = {
-        ...running,
+        ...reading,
         activeRunId: null,
         status: "completed",
       };
-      setThread({ ...stopped, title: "Renamed", updatedAt: at(3) }, 4);
+      setThread({ ...stopped, updatedAt: at(4) }, 5);
       const completed = harness.registry.get(quietAtom);
       expect(completed).not.toBe(renamed);
-      setThread({ ...stopped, title: "Renamed", updatedAt: at(4) }, 5);
-      expect(harness.registry.get(quietAtom)?.updatedAt).toBe(DateTime.formatIso(at(4)));
+      setThread({ ...stopped, updatedAt: at(5) }, 6);
+      expect(harness.registry.get(quietAtom)?.updatedAt).toBe(DateTime.formatIso(at(5)));
       expect(harness.registry.get(quietAtom)).not.toBe(completed);
     } finally {
       dispose();

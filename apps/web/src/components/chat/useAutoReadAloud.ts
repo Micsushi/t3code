@@ -1,9 +1,6 @@
 import type { ScopedThreadRef } from "@t3tools/contracts";
-import { scopedThreadKey } from "@t3tools/client-runtime/environment";
-import * as Schema from "effect/Schema";
 import { useEffect, useRef } from "react";
 
-import { useLocalStorage } from "../../hooks/useLocalStorage";
 import type { TimelineEntry } from "../../session-logic";
 import {
   startReadAloud,
@@ -12,19 +9,14 @@ import {
 } from "../../speech/readAloudPlayback";
 import type { TimelineLatestRun } from "./MessagesTimeline.logic";
 
-export function useThreadReadAloudPreference(thread: ScopedThreadRef | null) {
-  const key = thread ? scopedThreadKey(thread) : null;
-  return useLocalStorage(`t3code:thread-read-aloud:${JSON.stringify(key)}`, false, Schema.Boolean);
-}
-
 export function useAutoReadAloud(
+  enabled: boolean,
   threadKey: string | null,
   thread: ScopedThreadRef | null,
   latestRun: TimelineLatestRun | null,
   entries: ReadonlyArray<TimelineEntry>,
   ready: boolean,
 ) {
-  const [enabled] = useThreadReadAloudPreference(thread);
   const busy = useReadAloudBusy(enabled);
   const previous = useRef<{ threadKey: string; completedAt: string | null } | null>(null);
   const completedAt = latestRun?.completedAt ?? null;
@@ -70,4 +62,14 @@ export function useAutoReadAloud(
       startReadAloud(response.id, response.text, thread, true);
     }
   }, [busy, completedAt, enabled, ready, response, thread, threadKey]);
+
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- a hidden page stops its automatic speech without interrupting manual playback
+  useEffect(() => {
+    if (!enabled || threadKey === null) return;
+    const stopWhenHidden = () => {
+      if (document.visibilityState === "hidden") stopThreadReadAloud(threadKey, true);
+    };
+    document.addEventListener("visibilitychange", stopWhenHidden);
+    return () => document.removeEventListener("visibilitychange", stopWhenHidden);
+  }, [enabled, threadKey]);
 }

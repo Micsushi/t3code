@@ -3,6 +3,7 @@ import { expect, it, vi } from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser";
 
 const persisted = vi.hoisted(() => ({ title: "" }));
+const updateReadAloud = vi.hoisted(() => vi.fn());
 const openMenu = vi.hoisted(() => vi.fn());
 vi.mock(import("../../state/session"), async (importOriginal) => ({
   ...(await importOriginal()),
@@ -12,8 +13,12 @@ vi.mock(import("../../state/session"), async (importOriginal) => ({
 vi.mock(import("../../state/use-orchestration-command"), async (importOriginal) => ({
   ...(await importOriginal()),
   useOrchestrationCommand: (() =>
-    async ({ input }: { input: { title: string } }) => {
-      persisted.title = input.title;
+    async (command: {
+      environmentId: string;
+      input: { threadId: string; title?: string; readRepliesAloud?: boolean };
+    }) => {
+      if (command.input.title !== undefined) persisted.title = command.input.title;
+      if (command.input.readRepliesAloud !== undefined) updateReadAloud(command);
       return { _tag: "Success" };
     }) as never,
 }));
@@ -24,13 +29,19 @@ vi.mock(import("~/hooks/useThreadActionMenu"), () => ({
 import { render, stubGlobal } from "../../../test/render";
 import { ChatHeader } from "./ChatHeader";
 
-function header(title: string, threadId = "thread", environmentId = "environment") {
+function header(
+  title: string,
+  threadId = "thread",
+  environmentId = "environment",
+  readRepliesAloud = false,
+) {
   return (
     <>
       <ChatHeader
         activeThreadEnvironmentId={EnvironmentId.make(environmentId)}
         activeThreadId={ThreadId.make(threadId)}
         activeThreadTitle={title}
+        readRepliesAloud={readRepliesAloud}
         isServerThread
         activeProject={null}
         parentThreadLink={null}
@@ -43,37 +54,21 @@ function header(title: string, threadId = "thread", environmentId = "environment
   );
 }
 
-it("opts in only the selected thread, even across remounts and environments", async () => {
-  const legacyKey = "t3code:read-aloud-preferences";
-  const legacyValue = localStorage.getItem(legacyKey);
-  const threadId = "read-aloud-preference-test";
-  const threadStorageKey = `t3code:thread-read-aloud:${JSON.stringify(`environment:${threadId}`)}`;
-  localStorage.removeItem(threadStorageKey);
-  localStorage.setItem(legacyKey, JSON.stringify({ autoRead: true }));
-  using _restoreStorage = {
-    [Symbol.dispose]: () => {
-      if (legacyValue === null) localStorage.removeItem(legacyKey);
-      else localStorage.setItem(legacyKey, legacyValue);
-      localStorage.removeItem(threadStorageKey);
-    },
-  };
-  {
-    await using screen = await render(header("Director", threadId));
-    const toggle = screen.getByRole("switch", { name: "Read replies aloud" });
-    await expect.element(toggle).not.toBeChecked();
-    toggle.element().focus();
-    await userEvent.keyboard(" ");
-    await expect.element(toggle).toBeChecked();
-    await screen.rerender(header("Worker", "worker"));
-    await expect.element(toggle).not.toBeChecked();
-    await screen.rerender(header("Remote Director", threadId, "remote"));
-    await expect.element(toggle).not.toBeChecked();
-  }
-  await using screen = await render(header("Director", threadId));
+it("updates only the selected thread and displays its server preference", async () => {
+  updateReadAloud.mockClear();
+  await using screen = await render(header("Director", "director"));
   const toggle = screen.getByRole("switch", { name: "Read replies aloud" });
-  await expect.element(toggle).toBeChecked();
+  await expect.element(toggle).not.toBeChecked();
   toggle.element().focus();
   await userEvent.keyboard(" ");
+  expect(updateReadAloud).toHaveBeenCalledExactlyOnceWith({
+    environmentId: "environment",
+    input: { threadId: "director", readRepliesAloud: true },
+  });
+  await expect.element(toggle).not.toBeChecked();
+  await screen.rerender(header("Director", "director", "environment", true));
+  await expect.element(toggle).toBeChecked();
+  await screen.rerender(header("Worker", "worker"));
   await expect.element(toggle).not.toBeChecked();
 });
 

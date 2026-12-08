@@ -604,6 +604,19 @@ it.effect(
         createdBy: "user",
         creationSource: "web",
       });
+      assert.isFalse((yield* projections.getThread(threadId)).readRepliesAloud === true);
+      for (const readRepliesAloud of [true, false]) {
+        yield* orchestrator.dispatch({
+          type: "thread.metadata.update",
+          commandId: CommandId.make(`read-replies-aloud-${readRepliesAloud}`),
+          threadId,
+          readRepliesAloud,
+        });
+        assert.equal((yield* projections.getThread(threadId)).readRepliesAloud, readRepliesAloud);
+        const shell = yield* projections.getThreadShell(threadId);
+        assert.ok(shell);
+        assert.equal(shell.readRepliesAloud, readRepliesAloud);
+      }
       for (const enabled of [false, true]) {
         yield* orchestrator.dispatch({
           type: "thread.auto-settle.set",

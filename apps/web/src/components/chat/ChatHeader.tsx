@@ -28,7 +28,6 @@ import { Badge } from "../ui/badge";
 import { MiddleTruncate } from "../ui/middle-truncate";
 import { toastManager } from "../ui/toast";
 import { useThreadActionMenu } from "~/hooks/useThreadActionMenu";
-import { useThreadReadAloudPreference } from "./useAutoReadAloud";
 import { readLocalApi } from "~/localApi";
 import { threadEnvironment } from "../../state/threads";
 import { canShareWithGuestAtom } from "./guestShareAvailability";
@@ -52,6 +51,7 @@ interface ChatHeaderProps {
   activeThreadEnvironmentId: EnvironmentId;
   activeThreadId: ThreadId;
   activeThreadTitle: string;
+  readRepliesAloud: boolean;
   activeThreadLinkOrigin?: string | null | undefined;
   isServerThread: boolean;
   activeProject: EnvironmentProject | null;
@@ -77,6 +77,7 @@ export const ChatHeader = memo(function ChatHeader({
   activeThreadEnvironmentId,
   activeThreadId,
   activeThreadTitle,
+  readRepliesAloud,
   activeThreadLinkOrigin,
   isServerThread,
   activeProject,
@@ -417,7 +418,11 @@ export const ChatHeader = memo(function ChatHeader({
       </WorkspaceBreadcrumb>
       {isServerThread ? (
         <>
-          <ThreadReadAloudSwitch threadRef={activeThreadRef} />
+          <ThreadReadAloudSwitch
+            threadRef={activeThreadRef}
+            checked={readRepliesAloud}
+            disabled={!canOperateThread}
+          />
           <GuestShareIndicator threadRef={activeThreadRef} />
         </>
       ) : null}
@@ -425,9 +430,17 @@ export const ChatHeader = memo(function ChatHeader({
   );
 });
 
-function ThreadReadAloudSwitch({ threadRef }: { threadRef: ScopedThreadRef }) {
+function ThreadReadAloudSwitch({
+  threadRef,
+  checked,
+  disabled,
+}: {
+  threadRef: ScopedThreadRef;
+  checked: boolean;
+  disabled: boolean;
+}) {
   const gt = useGT();
-  const [enabled, setEnabled] = useThreadReadAloudPreference(threadRef);
+  const updateThreadMetadata = useOrchestrationCommand(threadEnvironment.updateMetadata);
   const label = gt("Read replies aloud");
   return (
     <div className="mr-2 flex shrink-0 items-center gap-1.5 text-muted-foreground sm:mr-0">
@@ -435,7 +448,18 @@ function ThreadReadAloudSwitch({ threadRef }: { threadRef: ScopedThreadRef }) {
       <Tooltip>
         <TooltipTrigger
           render={
-            <Switch size="sm" aria-label={label} checked={enabled} onCheckedChange={setEnabled} />
+            <Switch
+              size="sm"
+              aria-label={label}
+              checked={checked}
+              disabled={disabled}
+              onCheckedChange={(readRepliesAloud) => {
+                void updateThreadMetadata({
+                  environmentId: threadRef.environmentId,
+                  input: { threadId: threadRef.threadId, readRepliesAloud },
+                });
+              }}
+            />
           }
         />
         <TooltipPopup side="bottom">{label}</TooltipPopup>

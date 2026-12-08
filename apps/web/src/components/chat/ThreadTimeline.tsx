@@ -24,6 +24,7 @@ export function ThreadTimeline({
   entriesInput,
   draftEntries,
   activeThreadKey,
+  readRepliesAloud,
   syncing,
   detailLoading,
   ...timelineProps
@@ -34,6 +35,7 @@ export function ThreadTimeline({
   /** A local draft's optimistic rows; null for a server thread. */
   draftEntries: ReadonlyArray<TimelineEntry> | null;
   activeThreadKey: string | null;
+  readRepliesAloud: boolean;
   syncing: boolean;
   detailLoading: boolean;
 }) {
@@ -50,6 +52,7 @@ export function ThreadTimeline({
     rememberedForActive: peekRememberedThreadTimeline<typeof entries>(activeThreadKey),
   });
   useAutoReadAloud(
+    readRepliesAloud,
     activeThreadKey,
     threadDetailRef,
     timelineProps.latestRun,

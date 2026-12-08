@@ -398,7 +398,13 @@ async function playResponse(current: Playback, text: string) {
   const voices = localReadAloudVoices();
   const selected = voices.find(({ name, voiceURI }) => voice === name || voice === voiceURI);
   const first = chunks[0];
-  if (!selected && (voice !== null || voices.length === 0) && context && first) {
+  if (
+    !current.automatic &&
+    !selected &&
+    (voice !== null || voices.length === 0) &&
+    context &&
+    first
+  ) {
     const synthesize = (text: string) =>
       loadSystemSpeech(
         host ?? readPrimaryEnvironmentId(),
@@ -439,7 +445,9 @@ export function startReadAloud(
 ) {
   if (
     automatic &&
-    (playback || (!window.desktopBridge && !navigator.userActivation?.hasBeenActive))
+    (playback ||
+      document.visibilityState === "hidden" ||
+      (!window.desktopBridge && !navigator.userActivation?.hasBeenActive))
   ) {
     return;
   }
